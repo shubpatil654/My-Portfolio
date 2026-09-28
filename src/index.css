@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  
+  body {
+    background-color: #FFFFFF;
+    color: #0B1020;
+    overflow-x: hidden;
+  }
+
+  /* Smooth typography scaling */
+  .hero-title {
+    font-size: clamp(2.5rem, 5.5vw, 4.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .card-title {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F9FC;
+}
+::-webkit-scrollbar-thumb {
+  background: #D0D5DD;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #98A2B3;
+}
+
+/* Glassmorphism and subtle effects */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-nav-dark {
+  background: rgba(5, 11, 22, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Grid background dot pattern */
+.bg-grid-subtle {
+  background-size: 32px 32px;
+  background-image: radial-gradient(circle, rgba(11, 16, 32, 0.05) 1px, transparent 1px);
+}
+
+.bg-grid-dots-blue {
+  background-size: 24px 24px;
+  background-image: radial-gradient(circle, rgba(36, 107, 253, 0.12) 1px, transparent 1px);
+}
+
+/* Floating animation utilities */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 6s ease-in-out infinite;
+}
+
+/* Subtle line accents */
+.subtle-border {
+  border: 1px solid rgba(228, 231, 236, 0.8);
+}
