@@ -102,85 +102,100 @@ export function ProjectsProvider({ children }) {
   }, [creativeWorks, isInitialized]);
 
   // 3. Supabase Cloud Sync & Fetch
+  const fetchFromSupabase = useCallback(async () => {
+    const client = getSupabaseClient();
+    if (!client) {
+      setIsCloudConnected(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const { data: dbProjects, error: pError } = await client
+        .from('projects')
+        .select('*')
+        .order('display_order', { ascending: true });
+
+      if (pError) {
+        console.warn('Supabase projects fetch error:', pError);
+      } else if (dbProjects && dbProjects.length > 0) {
+        const formatted = dbProjects.map((p) => ({
+          id: p.id,
+          number: p.number,
+          title: p.title,
+          subtitle: p.subtitle,
+          type: p.type,
+          cardTheme: p.card_theme || 'light',
+          tags: Array.isArray(p.tags) ? p.tags : [],
+          description: p.description,
+          slug: p.slug,
+          heroImage: p.hero_image,
+          images: Array.isArray(p.images) && p.images.length > 0
+            ? p.images
+            : (p.hero_image ? [p.hero_image] : []),
+          accentColor: p.accent_color || '#246BFD',
+          bgColor: p.bg_color || '#FFFFFF',
+          textColor: p.text_color || '#0B1020',
+          liveUrl: p.live_url || '',
+          figmaUrl: p.figma_url || '',
+          githubUrl: p.github_url || '',
+          stats: Array.isArray(p.stats) ? p.stats : [],
+          overview: p.overview,
+          challenge: p.challenge,
+          solution: p.solution,
+          role: p.role,
+          timeline: p.timeline,
+          deliverables: Array.isArray(p.deliverables) ? p.deliverables : [],
+          sections: Array.isArray(p.sections) ? p.sections : [],
+          isFeatured: p.is_featured ?? true,
+        }));
+        setProjects(formatted);
+        setIsCloudConnected(true);
+      }
+
+      const { data: dbCreative, error: cError } = await client
+        .from('creative_works')
+        .select('*')
+        .order('display_order', { ascending: true });
+
+      if (cError) {
+        console.warn('Supabase creative works fetch error:', cError);
+      } else if (dbCreative && dbCreative.length > 0) {
+        const formattedCreative = dbCreative.map((c) => ({
+          id: c.id,
+          title: c.title,
+          category: c.category,
+          categoryLabel: c.category_label,
+          aspectRatio: c.aspect_ratio || 'aspect-[4/3]',
+          description: c.description,
+          gradient: c.gradient,
+          tags: Array.isArray(c.tags) ? c.tags : [],
+          imageUrl: c.image_url,
+          images: Array.isArray(c.images) && c.images.length > 0
+            ? c.images
+            : (c.image_url ? [c.image_url] : []),
+          videos: Array.isArray(c.videos) && c.videos.length > 0
+            ? c.videos
+            : (c.video_url ? [c.video_url] : []),
+          videoUrl: c.video_url,
+          liveUrl: c.live_url,
+        }));
+        setCreativeWorks(formattedCreative);
+        setIsCloudConnected(true);
+      }
+    } catch (err) {
+      console.warn('Supabase fetch failed, keeping local copy:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!isInitialized) return;
-
-    const fetchFromSupabase = async () => {
-      const client = getSupabaseClient();
-      if (!client) return;
-
-      try {
-        setLoading(true);
-        const { data: dbProjects, error: pError } = await client
-          .from('projects')
-          .select('*')
-          .order('display_order', { ascending: true });
-
-        if (dbProjects && dbProjects.length > 0 && !pError) {
-          const formatted = dbProjects.map((p) => ({
-            id: p.id,
-            number: p.number,
-            title: p.title,
-            subtitle: p.subtitle,
-            type: p.type,
-            cardTheme: p.card_theme || 'light',
-            tags: Array.isArray(p.tags) ? p.tags : [],
-            description: p.description,
-            slug: p.slug,
-            heroImage: p.hero_image,
-            accentColor: p.accent_color || '#246BFD',
-            bgColor: p.bg_color || '#FFFFFF',
-            textColor: p.text_color || '#0B1020',
-            liveUrl: p.live_url || '',
-            figmaUrl: p.figma_url || '',
-            githubUrl: p.github_url || '',
-            stats: Array.isArray(p.stats) ? p.stats : [],
-            overview: p.overview,
-            challenge: p.challenge,
-            solution: p.solution,
-            role: p.role,
-            timeline: p.timeline,
-            deliverables: Array.isArray(p.deliverables) ? p.deliverables : [],
-            sections: Array.isArray(p.sections) ? p.sections : [],
-            isFeatured: p.is_featured ?? true,
-          }));
-          setProjects(formatted);
-          setIsCloudConnected(true);
-        }
-
-        const { data: dbCreative, error: cError } = await client
-          .from('creative_works')
-          .select('*')
-          .order('display_order', { ascending: true });
-
-        if (dbCreative && dbCreative.length > 0 && !cError) {
-          const formattedCreative = dbCreative.map((c) => ({
-            id: c.id,
-            title: c.title,
-            category: c.category,
-            categoryLabel: c.category_label,
-            aspectRatio: c.aspect_ratio || 'aspect-[4/3]',
-            description: c.description,
-            gradient: c.gradient,
-            tags: Array.isArray(c.tags) ? c.tags : [],
-            imageUrl: c.image_url,
-            videoUrl: c.video_url,
-            liveUrl: c.live_url,
-          }));
-          setCreativeWorks(formattedCreative);
-          setIsCloudConnected(true);
-        }
-      } catch (err) {
-        console.warn('Supabase fetch failed, keeping local copy:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (isSupabaseConfigured()) {
       fetchFromSupabase();
     }
-  }, [isInitialized]);
+  }, [isInitialized, fetchFromSupabase]);
 
   // Authentication Methods
   const login = async (email, password) => {
@@ -257,7 +272,7 @@ export function ProjectsProvider({ children }) {
     const client = getSupabaseClient();
     if (client) {
       try {
-        await client.from('projects').insert({
+        const { error } = await client.from('projects').insert({
           id: projectWithId.id,
           number: projectWithId.number,
           title: projectWithId.title,
@@ -268,6 +283,7 @@ export function ProjectsProvider({ children }) {
           description: projectWithId.description,
           slug: projectWithId.slug,
           hero_image: projectWithId.heroImage,
+          images: projectWithId.images,
           accent_color: projectWithId.accentColor,
           bg_color: projectWithId.bgColor,
           text_color: projectWithId.textColor,
@@ -284,12 +300,17 @@ export function ProjectsProvider({ children }) {
           sections: projectWithId.sections,
           is_featured: projectWithId.isFeatured ?? true,
         });
+        if (error) {
+          console.error('Supabase project insert failed:', error);
+          return { success: false, error: error.message || 'Supabase insert failed', project: projectWithId };
+        }
       } catch (err) {
         console.warn('Supabase insert failed:', err);
+        return { success: false, error: err.message, project: projectWithId };
       }
     }
 
-    return projectWithId;
+    return { success: true, project: projectWithId };
   };
 
   const updateProject = async (id, updatedFields) => {
@@ -311,6 +332,7 @@ export function ProjectsProvider({ children }) {
         if (updatedFields.description !== undefined) payload.description = updatedFields.description;
         if (updatedFields.slug !== undefined) payload.slug = updatedFields.slug;
         if (updatedFields.heroImage !== undefined) payload.hero_image = updatedFields.heroImage;
+        if (updatedFields.images !== undefined) payload.images = updatedFields.images;
         if (updatedFields.accentColor !== undefined) payload.accent_color = updatedFields.accentColor;
         if (updatedFields.bgColor !== undefined) payload.bg_color = updatedFields.bgColor;
         if (updatedFields.textColor !== undefined) payload.text_color = updatedFields.textColor;
@@ -327,11 +349,17 @@ export function ProjectsProvider({ children }) {
         if (updatedFields.sections !== undefined) payload.sections = updatedFields.sections;
         if (updatedFields.isFeatured !== undefined) payload.is_featured = updatedFields.isFeatured;
 
-        await client.from('projects').update(payload).eq('id', id);
+        const { error } = await client.from('projects').update(payload).eq('id', id);
+        if (error) {
+          console.error('Supabase project update failed:', error);
+          return { success: false, error: error.message || 'Supabase update failed' };
+        }
       } catch (err) {
         console.warn('Supabase update failed:', err);
+        return { success: false, error: err.message };
       }
     }
+    return { success: true };
   };
 
   const deleteProject = async (id) => {
@@ -344,11 +372,17 @@ export function ProjectsProvider({ children }) {
     const client = getSupabaseClient();
     if (client) {
       try {
-        await client.from('projects').delete().eq('id', id);
+        const { error } = await client.from('projects').delete().eq('id', id);
+        if (error) {
+          console.error('Supabase delete failed:', error);
+          return { success: false, error: error.message };
+        }
       } catch (err) {
         console.warn('Supabase delete failed:', err);
+        return { success: false, error: err.message };
       }
     }
+    return { success: true };
   };
 
   // Creative Works CRUD
@@ -377,7 +411,7 @@ export function ProjectsProvider({ children }) {
     const client = getSupabaseClient();
     if (client) {
       try {
-        await client.from('creative_works').insert({
+        const { error } = await client.from('creative_works').insert({
           id: workWithId.id,
           title: workWithId.title,
           category: workWithId.category,
@@ -387,15 +421,21 @@ export function ProjectsProvider({ children }) {
           gradient: workWithId.gradient,
           tags: workWithId.tags,
           image_url: workWithId.imageUrl,
+          images: workWithId.images,
           video_url: workWithId.videoUrl,
           live_url: workWithId.liveUrl,
         });
+        if (error) {
+          console.error('Supabase creative insert failed:', error);
+          return { success: false, error: error.message || 'Supabase creative insert failed', work: workWithId };
+        }
       } catch (err) {
         console.warn('Supabase creative insert failed:', err);
+        return { success: false, error: err.message, work: workWithId };
       }
     }
 
-    return workWithId;
+    return { success: true, work: workWithId };
   };
 
   const updateCreativeWork = async (id, updatedFields) => {
@@ -417,14 +457,21 @@ export function ProjectsProvider({ children }) {
         if (updatedFields.gradient !== undefined) payload.gradient = updatedFields.gradient;
         if (updatedFields.tags !== undefined) payload.tags = updatedFields.tags;
         if (updatedFields.imageUrl !== undefined) payload.image_url = updatedFields.imageUrl;
+        if (updatedFields.images !== undefined) payload.images = updatedFields.images;
         if (updatedFields.videoUrl !== undefined) payload.video_url = updatedFields.videoUrl;
         if (updatedFields.liveUrl !== undefined) payload.live_url = updatedFields.liveUrl;
 
-        await client.from('creative_works').update(payload).eq('id', id);
+        const { error } = await client.from('creative_works').update(payload).eq('id', id);
+        if (error) {
+          console.error('Supabase creative update failed:', error);
+          return { success: false, error: error.message || 'Supabase creative update failed' };
+        }
       } catch (err) {
         console.warn('Supabase creative update failed:', err);
+        return { success: false, error: err.message };
       }
     }
+    return { success: true };
   };
 
   const deleteCreativeWork = async (id) => {
@@ -437,11 +484,17 @@ export function ProjectsProvider({ children }) {
     const client = getSupabaseClient();
     if (client) {
       try {
-        await client.from('creative_works').delete().eq('id', id);
+        const { error } = await client.from('creative_works').delete().eq('id', id);
+        if (error) {
+          console.error('Supabase creative delete failed:', error);
+          return { success: false, error: error.message };
+        }
       } catch (err) {
         console.warn('Supabase creative delete failed:', err);
+        return { success: false, error: err.message };
       }
     }
+    return { success: true };
   };
 
   // Push all local data into Supabase (Seed/Sync)
@@ -454,7 +507,7 @@ export function ProjectsProvider({ children }) {
     try {
       setSyncStatus('Syncing projects...');
       for (const p of projects) {
-        await client.from('projects').upsert({
+        const { error } = await client.from('projects').upsert({
           id: p.id,
           number: p.number,
           title: p.title,
@@ -465,6 +518,7 @@ export function ProjectsProvider({ children }) {
           description: p.description,
           slug: p.slug,
           hero_image: p.heroImage,
+          images: Array.isArray(p.images) && p.images.length > 0 ? p.images : (p.heroImage ? [p.heroImage] : []),
           accent_color: p.accentColor,
           bg_color: p.bgColor,
           text_color: p.textColor,
@@ -481,11 +535,14 @@ export function ProjectsProvider({ children }) {
           sections: p.sections,
           is_featured: p.isFeatured ?? true,
         });
+        if (error) {
+          throw new Error(`Project "${p.title}" sync failed: ${error.message} (Code: ${error.code || 'unknown'})`);
+        }
       }
 
       setSyncStatus('Syncing creative works...');
       for (const c of creativeWorks) {
-        await client.from('creative_works').upsert({
+        const { error } = await client.from('creative_works').upsert({
           id: c.id,
           title: c.title,
           category: c.category,
@@ -495,9 +552,13 @@ export function ProjectsProvider({ children }) {
           gradient: c.gradient,
           tags: c.tags,
           image_url: c.imageUrl,
+          images: Array.isArray(c.images) && c.images.length > 0 ? c.images : (c.imageUrl ? [c.imageUrl] : []),
           video_url: c.videoUrl,
           live_url: c.liveUrl,
         });
+        if (error) {
+          throw new Error(`Creative work "${c.title}" sync failed: ${error.message} (Code: ${error.code || 'unknown'})`);
+        }
       }
 
       setSyncStatus('Sync complete!');
@@ -515,6 +576,13 @@ export function ProjectsProvider({ children }) {
     idbSet(STORAGE_PROJECTS_KEY, defaultProjects);
     idbSet(STORAGE_CREATIVE_KEY, defaultCreativeWorks);
   };
+
+  const reloadFromCloud = useCallback(() => {
+    setIsCloudConnected(isSupabaseConfigured());
+    if (isSupabaseConfigured()) {
+      return fetchFromSupabase();
+    }
+  }, [fetchFromSupabase]);
 
   return (
     <ProjectsContext.Provider
@@ -536,6 +604,7 @@ export function ProjectsProvider({ children }) {
         deleteCreativeWork,
         syncAllToSupabase,
         resetToDefaults,
+        reloadFromCloud,
       }}
     >
       {children}

@@ -3,8 +3,18 @@ import { createClient } from '@supabase/supabase-js';
 // Default keys from environment variables or localStorage overrides
 const getStoredConfig = () => {
   try {
-    const url = localStorage.getItem('supabase_url') || import.meta.env.VITE_SUPABASE_URL || '';
-    const key = localStorage.getItem('supabase_anon_key') || import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+    const url =
+      localStorage.getItem('supabase_url') ||
+      import.meta.env.VITE_SUPABASE_URL ||
+      import.meta.env.NEXT_PUBLIC_SUPABASE_URL ||
+      import.meta.env.SUPABASE_URL ||
+      '';
+    const key =
+      localStorage.getItem('supabase_anon_key') ||
+      import.meta.env.VITE_SUPABASE_ANON_KEY ||
+      import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      import.meta.env.SUPABASE_ANON_KEY ||
+      '';
     return { url, key };
   } catch (e) {
     return { url: '', key: '' };

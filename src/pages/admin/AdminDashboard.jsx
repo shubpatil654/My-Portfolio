@@ -44,6 +44,7 @@ export default function AdminDashboard() {
     deleteCreativeWork,
     syncAllToSupabase,
     resetToDefaults,
+    reloadFromCloud,
   } = useProjects();
 
   const navigate = useNavigate();
@@ -338,11 +339,19 @@ export default function AdminDashboard() {
     };
 
     if (editingProject) {
-      await updateProject(editingProject.id, projectData);
-      showToast('Project updated successfully!');
+      const res = await updateProject(editingProject.id, projectData);
+      if (res && res.error) {
+        showToast(`Saved locally! Supabase sync note: ${res.error}`);
+      } else {
+        showToast('Project updated successfully!');
+      }
     } else {
-      await addProject(projectData);
-      showToast('New project created and published!');
+      const res = await addProject(projectData);
+      if (res && res.error) {
+        showToast(`Saved locally! Supabase sync note: ${res.error}`);
+      } else {
+        showToast('New project created and published!');
+      }
     }
 
     setIsProjectModalOpen(false);
@@ -418,11 +427,19 @@ export default function AdminDashboard() {
     };
 
     if (editingCreative) {
-      await updateCreativeWork(editingCreative.id, creativeData);
-      showToast('Creative work updated successfully!');
+      const res = await updateCreativeWork(editingCreative.id, creativeData);
+      if (res && res.error) {
+        showToast(`Saved locally! Supabase sync note: ${res.error}`);
+      } else {
+        showToast('Creative work updated successfully!');
+      }
     } else {
-      await addCreativeWork(creativeData);
-      showToast('New creative work added to showcase!');
+      const res = await addCreativeWork(creativeData);
+      if (res && res.error) {
+        showToast(`Saved locally! Supabase sync note: ${res.error}`);
+      } else {
+        showToast('New creative work added to showcase!');
+      }
     }
 
     setIsCreativeModalOpen(false);
@@ -431,21 +448,32 @@ export default function AdminDashboard() {
   // Handle Delete Confirmation
   const confirmDeleteAction = async () => {
     if (deleteConfirm.type === 'project') {
-      await deleteProject(deleteConfirm.id);
-      showToast('Project removed successfully.');
+      const res = await deleteProject(deleteConfirm.id);
+      if (res && res.error) {
+        showToast(`Removed locally, but Supabase warning: ${res.error}`);
+      } else {
+        showToast('Project removed successfully.');
+      }
     } else if (deleteConfirm.type === 'creative') {
-      await deleteCreativeWork(deleteConfirm.id);
-      showToast('Creative work removed.');
+      const res = await deleteCreativeWork(deleteConfirm.id);
+      if (res && res.error) {
+        showToast(`Removed locally, but Supabase warning: ${res.error}`);
+      } else {
+        showToast('Creative work removed.');
+      }
     }
     setDeleteConfirm({ open: false, type: '', id: '', title: '' });
   };
 
   // Handle Supabase Credentials Save
-  const handleSaveSupabaseConfig = (e) => {
+  const handleSaveSupabaseConfig = async (e) => {
     e.preventDefault();
     const ok = updateSupabaseCredentials(supabaseUrl.trim(), supabaseKey.trim());
     if (ok) {
-      showToast('Supabase credentials saved!');
+      showToast('Supabase credentials saved! Connecting to database...');
+      if (reloadFromCloud) {
+        await reloadFromCloud();
+      }
     } else {
       showToast('Supabase credentials cleared (reverted to local mode).');
     }
@@ -961,6 +989,13 @@ export default function AdminDashboard() {
                     <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                     <span>{syncing ? 'Syncing...' : 'Sync Local Data to Supabase'}</span>
                   </button>
+                </div>
+
+                <div className="mt-4 p-4 rounded-xl bg-blue-950/40 border border-blue-800/50 text-xs text-blue-200/90 leading-relaxed">
+                  <div className="font-semibold text-blue-400 mb-1 flex items-center gap-1.5">
+                    <span>⚡ Important for Vercel Production Deployments:</span>
+                  </div>
+                  Saving credentials here stores them in your current browser. For visitors to see database updates on your live Vercel website, add <code className="px-1.5 py-0.5 rounded bg-blue-900/60 text-white font-mono">VITE_SUPABASE_URL</code> and <code className="px-1.5 py-0.5 rounded bg-blue-900/60 text-white font-mono">VITE_SUPABASE_ANON_KEY</code> to <strong>Vercel Project Settings → Environment Variables</strong>, then trigger a <strong>Redeploy</strong>.
                 </div>
               </form>
             </div>
