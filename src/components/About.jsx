@@ -73,12 +73,12 @@ export default function About() {
           </div>
 
           {/* ====================================================
-              RIGHT: Location, Availability & Handwritten Quote
+              RIGHT: Location & Availability
               ==================================================== */}
-          <div className="lg:col-span-3 flex flex-col justify-between gap-5 text-left pl-0 lg:pl-2">
+          <div className="lg:col-span-3 flex flex-col justify-center text-left pl-0 lg:pl-2">
             
             {/* Status Rows */}
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               {/* Row 1: Location */}
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center shrink-0 mt-0.5">
@@ -100,20 +100,6 @@ export default function About() {
                   <div className="text-xs text-slate-500 font-medium">Freelance · Full-time · Collaboration</div>
                 </div>
               </div>
-            </div>
-
-            {/* Subtle Horizontal Divider */}
-            <div className="w-12 h-0.5 bg-slate-200/80"></div>
-
-            {/* Blue Handwritten Quote */}
-            <div className="text-left">
-              <div className="font-handwritten text-2xl lg:text-3xl font-bold text-slate-700 leading-tight transform -rotate-1">
-                "Good design <br />
-                creates opportunities."
-              </div>
-              <svg className="w-28 h-3.5 text-brand-blue mt-1" viewBox="0 0 120 12" fill="none">
-                <path d="M5 8C35 4 80 12 110 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
             </div>
 
           </div>

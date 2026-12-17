@@ -204,7 +204,7 @@ export default function Footer() {
                 
                 {/* LinkedIn */}
                 <a
-                  href="https://linkedin.com/in/shubham-patil"
+                  href="https://www.linkedin.com/in/shubhampatil0507/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex flex-col items-center group cursor-pointer"
@@ -221,7 +221,7 @@ export default function Footer() {
 
                 {/* Instagram */}
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/patil0507?hvrq=MTZubjF3enFmMnFleg=="
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex flex-col items-center group cursor-pointer"
@@ -240,7 +240,7 @@ export default function Footer() {
 
                 {/* GitHub */}
                 <a
-                  href="https://github.com"
+                  href="https://github.com/shubpatil654"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex flex-col items-center group cursor-pointer"

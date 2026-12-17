@@ -1179,28 +1179,31 @@ export default function ParkEasyCaseStudy() {
 
             <div className="flex items-center gap-3">
               <a
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/in/shubhampatil0507/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
                 className="w-8 h-8 rounded-full bg-white border border-[#E9D5FF] flex items-center justify-center text-[#9333EA] hover:bg-[#9333EA] hover:text-white transition-all shadow-2xs"
               >
                 in
               </a>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/patil0507?hvrq=MTZubjF3enFmMnFleg=="
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
                 className="w-8 h-8 rounded-full bg-white border border-[#E9D5FF] flex items-center justify-center text-[#9333EA] hover:bg-[#9333EA] hover:text-white transition-all shadow-2xs"
               >
                 ig
               </a>
               <a
-                href="https://behance.net"
+                href="https://github.com/shubpatil654"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
                 className="w-8 h-8 rounded-full bg-white border border-[#E9D5FF] flex items-center justify-center text-[#9333EA] hover:bg-[#9333EA] hover:text-white transition-all shadow-2xs"
               >
-                Be
+                gh
               </a>
             </div>
           </div>

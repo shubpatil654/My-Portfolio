@@ -54,12 +54,12 @@ export const siteConfig = {
   socials: [
     {
       name: "LinkedIn",
-      url: "https://linkedin.com/in/shubham-patil",
+      url: "https://www.linkedin.com/in/shubhampatil0507/",
       icon: "Linkedin",
     },
     {
       name: "Instagram",
-      url: "https://instagram.com/shubham_designs",
+      url: "https://www.instagram.com/patil0507?hvrq=MTZubjF3enFmMnFleg==",
       icon: "Instagram",
     },
     {
@@ -69,7 +69,7 @@ export const siteConfig = {
     },
     {
       name: "GitHub",
-      url: "https://github.com/shubhampatil",
+      url: "https://github.com/shubpatil654",
       icon: "Github",
     },
   ],

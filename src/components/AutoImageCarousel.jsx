@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Layers, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Layers } from 'lucide-react';
 
 /**
  * AutoImageCarousel - Automated Image Carousel
- * Switches images every 3 seconds if multiple images are provided.
+ * Smooth, layout-stable crossfade carousel with image preloading.
  */
 export default function AutoImageCarousel({
   images = [],
   alt = 'Showcase Image',
-  interval = 3000,
+  interval = 4000,
   fit = 'contain', // 'contain' | 'cover'
   className = '',
   imageClassName = '',
@@ -17,7 +17,7 @@ export default function AutoImageCarousel({
   showIndicators = true,
   showArrows = true,
   showBadge = true,
-  pauseOnHover = false,
+  pauseOnHover = true,
 }) {
   // Normalize images array
   const imageList = Array.isArray(images)
@@ -26,28 +26,38 @@ export default function AutoImageCarousel({
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const timerRef = useRef(null);
+
+  const safeIndex = currentIndex < imageList.length ? currentIndex : 0;
+  const nextSrc = imageList.length > 1 ? imageList[(safeIndex + 1) % imageList.length] : null;
+  const fitClass = fit === 'cover' ? 'object-cover' : 'object-contain';
+  const hasExplicitPosition = /\b(absolute|fixed|sticky)\b/.test(className);
+  const positionClass = hasExplicitPosition ? '' : 'relative';
 
   // Keep index within bounds if imageList changes
   useEffect(() => {
-    if (currentIndex >= imageList.length) {
+    if (currentIndex >= imageList.length && imageList.length > 0) {
       setCurrentIndex(0);
     }
   }, [imageList.length, currentIndex]);
 
-  // Automated 3-second timer
+  // Preload the next image so transitions never flash blank
+  useEffect(() => {
+    if (!nextSrc) return;
+    const img = new window.Image();
+    img.src = nextSrc;
+  }, [nextSrc]);
+
+  // Smooth automated timer (resets cleanly on manual navigation)
   useEffect(() => {
     if (imageList.length <= 1) return;
     if (isPaused && pauseOnHover) return;
 
-    timerRef.current = setInterval(() => {
+    const timer = setTimeout(() => {
       setCurrentIndex((prev) => (prev + 1) % imageList.length);
     }, interval);
 
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [imageList.length, interval, isPaused, pauseOnHover]);
+    return () => clearTimeout(timer);
+  }, [safeIndex, imageList.length, interval, isPaused, pauseOnHover]);
 
   const goToNext = (e) => {
     if (e) {
@@ -85,37 +95,46 @@ export default function AutoImageCarousel({
   // If only 1 image provided, render single static image without carousel overhead
   if (imageList.length === 1) {
     return (
-      <div className={`relative w-full overflow-hidden ${aspectRatio} ${className}`}>
+      <div className={`${positionClass} w-full h-full overflow-hidden ${aspectRatio} ${className}`}>
         <img
           src={imageList[0]}
           alt={alt}
-          className={`w-full h-full object-${fit} block transition-transform duration-300 ${imageClassName}`}
+          className={`w-full h-full ${fitClass} block transition-transform duration-500 ${imageClassName}`}
           loading="lazy"
+          decoding="async"
         />
       </div>
     );
   }
 
-  // Multiple images: Automated 3s Carousel with smooth crossfade
+  // Multiple images: Zero-flicker overlapping crossfade inside a locked frame
   return (
     <div
-      className={`group/carousel relative w-full overflow-hidden select-none ${aspectRatio} ${className}`}
+      className={`group/carousel ${positionClass} w-full h-full overflow-hidden select-none bg-slate-900/5 ${aspectRatio} ${className}`}
       onMouseEnter={() => pauseOnHover && setIsPaused(true)}
       onMouseLeave={() => pauseOnHover && setIsPaused(false)}
     >
-      {/* Slide Image Container */}
-      <div className="relative w-full h-full overflow-hidden flex items-center justify-center">
-        <AnimatePresence mode="wait" initial={false}>
+      {/* Locked Slide Image Container - absolute layers prevent any height jump or flicker */}
+      <div className="relative w-full h-full overflow-hidden">
+        <AnimatePresence initial={false}>
           <motion.img
-            key={currentIndex}
-            src={imageList[currentIndex]}
-            alt={`${alt} (${currentIndex + 1}/${imageList.length})`}
-            initial={{ opacity: 0, scale: 0.985 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.01 }}
-            transition={{ duration: 0.45, ease: 'easeInOut' }}
-            className={`w-full h-full object-${fit} block ${imageClassName}`}
-            loading="lazy"
+            key={`${safeIndex}-${imageList[safeIndex]}`}
+            src={imageList[safeIndex]}
+            alt={`${alt} (${safeIndex + 1}/${imageList.length})`}
+            initial={{ opacity: 0, scale: 1.035, zIndex: 1 }}
+            animate={{ opacity: 1, scale: 1, zIndex: 1 }}
+            exit={{
+              opacity: fit === 'cover' ? 1 : 0,
+              scale: 1,
+              zIndex: 0,
+            }}
+            transition={{
+              opacity: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
+            }}
+            className={`absolute inset-0 w-full h-full ${fitClass} block will-change-[opacity,transform] ${imageClassName}`}
+            loading="eager"
+            decoding="async"
           />
         </AnimatePresence>
       </div>
@@ -123,10 +142,10 @@ export default function AutoImageCarousel({
       {/* Multi-Image Badge Pill (Top Right) */}
       {showBadge && (
         <div className="absolute top-2.5 right-2.5 z-20 pointer-events-none">
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[10px] font-mono font-bold text-white shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-mono font-semibold text-white/95 shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
             <span>
-              {currentIndex + 1}/{imageList.length}
+              {safeIndex + 1}/{imageList.length}
             </span>
           </div>
         </div>
@@ -155,27 +174,38 @@ export default function AutoImageCarousel({
         </>
       )}
 
-      {/* Bottom Indicator Dots / Progress Bars */}
+      {/* Bottom Indicator Dots (<= 7 slides) or Sleek Progress Bar (> 7 slides) */}
       {showIndicators && (
-        <div className="absolute bottom-2.5 inset-x-0 z-20 flex items-center justify-center gap-1.5 pointer-events-auto">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/10 shadow-xs">
-            {imageList.map((_, idx) => {
-              const isActive = idx === currentIndex;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={(e) => goToSlide(idx, e)}
-                  aria-label={`Go to slide ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    isActive
-                      ? 'w-5 bg-blue-500 shadow-sm shadow-blue-500/50'
-                      : 'w-1.5 bg-white/40 hover:bg-white/70'
-                  }`}
+        <div className="absolute bottom-2.5 inset-x-0 z-20 flex items-center justify-center pointer-events-auto">
+          {imageList.length <= 7 ? (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/10 shadow-xs">
+              {imageList.map((_, idx) => {
+                const isActive = idx === safeIndex;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={(e) => goToSlide(idx, e)}
+                    aria-label={`Go to slide ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? 'w-5 bg-blue-500 shadow-sm shadow-blue-500/50'
+                        : 'w-1.5 bg-white/45 hover:bg-white/75'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <div className="px-2.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10 shadow-xs">
+              <div className="w-24 sm:w-28 h-1 rounded-full bg-white/25 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-blue-400 transition-all duration-500 ease-out"
+                  style={{ width: `${((safeIndex + 1) / imageList.length) * 100}%` }}
                 />
-              );
-            })}
-          </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

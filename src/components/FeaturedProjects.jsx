@@ -17,10 +17,6 @@ export default function FeaturedProjects() {
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 md:mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-blue-light border border-[#D9E6FF] text-brand-blue text-xs font-bold tracking-tag uppercase mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-blue"></span>
-              FEATURED WORK
-            </div>
             <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#0B1020] tracking-tight leading-[1.1]">
               Selected <span className="text-brand-blue">Projects.</span>
             </h2>
