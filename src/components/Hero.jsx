@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Download } from 'lucide-react';
-import heroImage from '../assets/hero-composition-clean.png';
+import heroImage from '../assets/hero-composition-updated.jpg';
 
 export default function Hero() {
   return (

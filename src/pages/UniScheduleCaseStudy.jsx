@@ -276,7 +276,9 @@ export default function UniScheduleCaseStudy() {
           </nav>
 
           <a
-            href="#final-ui"
+            href="https://exam-college-time-table-generator.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#1463FF] hover:bg-[#0E4ED6] text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow-blue-glow transition-all"
           >
             <span>View Live Project</span>
@@ -325,7 +327,9 @@ export default function UniScheduleCaseStudy() {
               {/* Buttons */}
               <div className="flex flex-wrap items-center gap-3.5">
                 <a
-                  href="#final-ui"
+                  href="https://exam-college-time-table-generator.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-[#1463FF] hover:bg-[#0E4ED6] text-white font-bold text-sm shadow-md hover:shadow-blue-glow transition-all"
                 >
                   <span>View Live Project</span>

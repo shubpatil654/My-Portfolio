@@ -328,7 +328,9 @@ export default function ParkEasyCaseStudy() {
           </nav>
 
           <a
-            href="#core-screens"
+            href="https://parking-lot-self.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#9333EA] hover:bg-[#7E22CE] text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow-purple-glow transition-all"
           >
             <span>View Live Project</span>
@@ -381,7 +383,9 @@ export default function ParkEasyCaseStudy() {
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-3.5">
                 <a
-                  href="#core-screens"
+                  href="https://parking-lot-self.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-[#9333EA] hover:bg-[#7E22CE] text-white font-bold text-sm shadow-md hover:shadow-purple-glow transition-all"
                 >
                   <span>View Live Project</span>
